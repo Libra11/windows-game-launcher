@@ -23,8 +23,8 @@ export function createOnlineSearchPage({ command, preview, toast }) {
     detailPage.load(item);
   }
   const heading = el('div', 'online-search-heading');
-  const copy = el('div');
-  copy.append(el('h1', '', '在线搜索'), el('p', '', preview ? 'Gamer520 · 界面示例预览' : 'Gamer520 · 游戏资料与下载资源'));
+  const copy = el('div','online-search-heading-copy');
+  copy.append(el('div','online-search-kicker','探索与发现'),el('h1', '', '在线搜索'), el('p', '', preview ? 'Gamer520 · 界面示例预览' : 'Gamer520 · 游戏资料与下载资源'));
   heading.append(copy); root.append(heading);
   const form = el('form', 'online-search-form');
   const field = el('label', 'search-box'); field.append(icon('search'));

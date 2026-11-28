@@ -53,9 +53,11 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
   background: #161b1e;
   color: #f7f7f4;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
 }
 .media-cinema-hero > .media-cinema-backdrop {
   position: absolute;
@@ -560,3 +562,80 @@
   text-underline-offset: 3px;
 }
 .media-source-link:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 4px; }
+
+.media-cinema-hero .media-version-control {
+  color: #d2d7d7;
+}
+.media-cinema-hero .custom-select-trigger {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f7f7f4;
+}
+.media-art-action {
+  backdrop-filter: blur(10px);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.media-art-action:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+.media-detail-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.55fr);
+  gap: 38px;
+  padding: 30px 0;
+  border-bottom: 1px solid var(--line);
+}
+.media-detail-sections .media-credits {
+  padding: 0;
+  border-bottom: 0;
+}
+.media-detail-sections .media-personal-record {
+  display: grid;
+  align-content: start;
+  justify-content: stretch;
+  gap: 16px;
+  padding: 0 0 0 32px;
+  border-bottom: 0;
+  border-left: 1px solid var(--line);
+}
+.media-detail-sections .media-personal-comment {
+  padding: 0 0 0 16px;
+  border-left-width: 2px;
+  background: none;
+}
+.media-episode-select .media-episode-still {
+  transition: transform 0.25s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+}
+.media-episode-select:is(:hover, :focus-visible) .media-episode-still {
+  transform: translateY(-3px);
+  border-color: var(--accent-line);
+  box-shadow: 0 10px 24px var(--shadow);
+}
+.media-episode-select:is(:hover, :focus-visible) strong {
+  color: var(--accent-ink);
+}
+.media-selected-still {
+  box-shadow: 0 12px 28px var(--shadow);
+}
+@media (max-width: 900px) {
+  .media-detail-sections {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .media-detail-sections .media-personal-record {
+    padding: 26px 0 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .media-art-action,
+  .media-episode-select .media-episode-still {
+    transition: none;
+  }
+  .media-art-action:hover,
+  .media-episode-select:is(:hover, :focus-visible) .media-episode-still {
+    transform: none;
+  }
+}

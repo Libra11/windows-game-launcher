@@ -615,11 +615,13 @@ export function detailPage(controller) {
     && !recordItem.externalIds?.some(source => source.provider === 'tmdb');
   if (serial && !seasonOnly) children.push(controller.views.use('detail-episodes', [model, state.detailOnlyResources, state.playerStatus.active && state.playerStatus.itemId], () => episodeSection(controller, model)));
   const credits = controller.views.use('detail-credits', [recordItem.id, recordItem.externalIds, controller.presentation(recordItem)], () => creditsSection(controller, recordItem));
-  if (credits) children.push(credits);
-  children.push(
-    controller.views.use('detail-personal', recordItem, () => personalRecord(recordItem)),
-    controller.views.use('detail-resources', [item, target, model.versions], () => resourcesSection(controller, model))
-  );
+  const personal = controller.views.use('detail-personal', recordItem, () => personalRecord(recordItem));
+  if (credits) {
+    const sections = el('div', 'media-detail-sections');
+    sections.append(credits, personal);
+    children.push(sections);
+  } else children.push(personal);
+  children.push(controller.views.use('detail-resources', [item, target, model.versions], () => resourcesSection(controller, model)));
   const links = mediaSourceLinks(recordItem);
   if (links.length) {
     const sources = controller.views.use('detail-sources', [recordItem.id, links], () => {

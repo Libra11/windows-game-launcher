@@ -4,8 +4,8 @@ import { platformChart } from './statistics-charts.js';
 
 function summaryModule(label, glyph, className) {
   const node=el('section','stats-summary-module '+className);
-  const heading=el('div','stats-summary-label');
-  heading.append(icon(glyph),el('h2','',label));node.append(heading);
+  const heading=el('div','stats-summary-label'),mark=el('span','stats-summary-mark');
+  mark.append(icon(glyph));heading.append(mark,el('h2','',label));node.append(heading);
   return node;
 }
 
@@ -17,8 +17,8 @@ function timeValue(seconds) {
 }
 
 export function statisticsHeader(data) {
-  const header=el('header','stats-page-header');const copy=el('div');
-  copy.append(el('div','stats-kicker','你的游戏生活'),el('h1','','游戏统计'));
+  const header=el('header','stats-page-header');const copy=el('div','stats-header-copy');
+  copy.append(el('div','stats-kicker','你的游戏生活'),el('h1','','游戏统计'),el('p','stats-page-description','每一次游玩与突破，都在这里留下轨迹。'));
   const date=el('div','stats-date-range');date.append(icon('clock'),el('span','',data?data.from.replaceAll('-','.')+' — '+data.to.replaceAll('-','.'):'正在读取你的游戏档案'));
   header.append(copy,date);return header;
 }

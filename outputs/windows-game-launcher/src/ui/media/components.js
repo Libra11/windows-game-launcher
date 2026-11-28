@@ -99,6 +99,9 @@ export function mediaCard(
   open.dataset.focusKey = 'media-' + item.id;
   const art = artwork({ ...item, title: displayTitle });
   for (const node of art.querySelectorAll('.media-card-badges,.media-card-progress')) node.remove();
+  const glint = el('span', 'media-art-glint');
+  glint.setAttribute('aria-hidden', 'true');
+  art.append(glint);
   const badges = el('div', 'media-card-badges');
   if (item.watched) badges.append(el('span', 'media-badge watched', '已看'));
   if (recognition) {
@@ -122,10 +125,20 @@ export function mediaCard(
   const title = el('h3', '', displayTitle || '未命名视频');
   title.title = displayTitle || '未命名视频';
   copy.append(title);
-  const sub = [item.year, mediaKindName(item.kind), item.rating ? `我的 ${item.rating} 星` : null]
-    .filter(Boolean)
-    .join(' · ');
-  copy.append(el('span', 'media-card-meta', sub));
+  const sub = [item.year, mediaKindName(item.kind)].filter(Boolean).join(' · ');
+  const meta = el('span', 'media-card-meta');
+  meta.append(el('span', 'media-card-meta-text', sub));
+  if (item.rating) {
+    if (sub) meta.append(el('span', 'media-card-meta-separator', '·'));
+    const score = Math.max(0, Math.min(5, Math.round(Number(item.rating) || 0)));
+    const stars = el('span', 'media-card-stars');
+    stars.setAttribute('role', 'img');
+    stars.setAttribute('aria-label', `我的评分 ${score} 星`);
+    stars.title = `我的 ${score} 星`;
+    for (let index = 1; index <= 5; index++) stars.append(icon('star', index <= score ? 'filled' : ''));
+    meta.append(stars);
+  }
+  copy.append(meta);
   if (item.positionSeconds > 0)
     copy.append(
       el('small', 'media-card-position', `上次看到 ${secondsLabel(item.positionSeconds)}`)

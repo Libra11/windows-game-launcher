@@ -1,10 +1,11 @@
 .stats-ranking { display:grid; margin-top:14px; }
-.stats-rankings-grid { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr); gap:var(--stats-column-gap); align-items:start; }
-.stats-rankings-compact { grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr); }
+.stats-rankings-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr); gap:0; align-items:start; padding-top:30px; border-top:1px solid color-mix(in srgb,var(--stats-border) 72%,transparent); }
+.stats-rankings-grid>.stats-panel+.stats-panel { margin-left:30px; padding-left:30px; border-left:1px solid color-mix(in srgb,var(--stats-border) 72%,transparent); }
+.stats-rankings-compact { grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr); }
 .stats-rankings-compact .stats-favorite-shelf { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.stats-favorite-panel { background:none; border:0; padding:4px 0 0; }
-.stats-favorite-panel>.stats-segment { margin-top:12px; }
-.stats-favorite-shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:18px; margin-top:20px; }
+.stats-favorite-panel>.stats-panel-heading { margin-bottom:12px; }
+.stats-favorite-panel>.stats-segment { margin:0 0 6px; }
+.stats-favorite-shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px; margin-top:20px; }
 .stats-favorite-shelf>.stats-empty-state { grid-column:1/-1; }
 .stats-favorite-game { min-width:0; display:flex; flex-direction:column; align-items:stretch; gap:8px; padding:0; text-align:left; background:none; border-radius:10px; }
 .stats-favorite-game .stats-game-cover { width:100%; height:auto; aspect-ratio:3/4; border-radius:10px; box-shadow:0 8px 20px var(--shadow); }
@@ -15,7 +16,7 @@
 .stats-achievement-ranking { margin-top:12px; }
 .stats-game-row { display:flex; align-items:center; text-align:left; width:100%; gap:12px; background:none; padding:12px 8px; border-bottom:1px solid var(--stats-border); border-radius:6px; }
 .stats-game-row:last-child { border-bottom:0; }
-.stats-game-row.leading { background:var(--stats-soft); }
+.stats-game-row.leading { background:none; }
 .stats-game-row:hover { background:var(--stats-soft); }
 .stats-game-row:hover .stats-game-copy strong { color:var(--stats-accent); }
 .stats-rank-index { font-size:10px; color:var(--stats-faint); width:17px; flex-shrink:0; font-variant-numeric:tabular-nums; }
@@ -29,6 +30,8 @@
 .stats-rank-value { display:grid; justify-items:end; gap:6px; font-size:14px; color:var(--stats-ink); flex-shrink:0; font-variant-numeric:tabular-nums; }
 .stats-rank-track { width:76px; height:4px; border-radius:2px; background:var(--stats-track); overflow:hidden; }
 .stats-rank-track i { display:block; height:100%; background:linear-gradient(90deg,var(--stats-steam),var(--stats-accent)); border-radius:2px; }
+.stats-collection-grid { gap:0; padding-top:30px; border-top:1px solid color-mix(in srgb,var(--stats-border) 72%,transparent); }
+.stats-collection-grid>.stats-panel+.stats-panel { margin-left:30px; padding-left:30px; border-left:1px solid color-mix(in srgb,var(--stats-border) 72%,transparent); }
 .stats-unlocks { max-height:296px; overflow:auto; scrollbar-width:thin; scrollbar-color:var(--stats-track) transparent; }
 .stats-unlock-row { display:flex; align-items:center; width:100%; background:none; gap:10px; padding:11px 2px; text-align:left; border-bottom:1px solid var(--stats-border); }
 .stats-unlock-row:last-child { border:0; }
@@ -37,7 +40,7 @@
 .stats-unlock-row strong { font-size:11px; font-weight:500; line-height:1.5; }
 .stats-unlock-row small,.stats-unlock-row time { color:var(--stats-faint); font-size:9px; line-height:1.5; }
 .stats-unlock-row time { max-width:74px; text-align:right; font-variant-numeric:tabular-nums; }
-.stats-unlock-icon { width:32px; height:32px; flex-shrink:0; position:relative; display:grid; place-items:center; border:1px solid var(--stats-border); border-radius:8px; background:var(--stats-soft); color:var(--stats-accent); overflow:hidden; }
+.stats-unlock-icon { width:32px; height:32px; flex-shrink:0; position:relative; display:grid; place-items:center; color:var(--stats-accent); overflow:hidden; }
 .stats-unlock-icon>.icon { width:16px; height:16px; }
 .stats-unlock-icon img { position:absolute; width:100%; height:100%; inset:0; object-fit:cover; }
 .stats-completed-shelf { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:14px; }

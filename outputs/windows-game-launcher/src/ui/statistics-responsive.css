@@ -2,43 +2,49 @@
 .big-screen .stats-segment button,.big-screen .stats-small-button,.big-screen .stats-text-button { min-height:44px; }
 .big-screen .stats-game-copy strong,.big-screen .stats-unlock-row strong,.big-screen .stats-session-game { font-size:15px; }
 .big-screen .stats-calendar-day { min-height:44px; }
-@media(max-width:1600px) {
+@media(max-width:1440px) {
   .stats-favorite-shelf { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .stats-favorite-game .stats-game-cover { aspect-ratio:4/3; }
+  .stats-period-strip { grid-template-columns:minmax(190px,.75fr) minmax(0,2fr); }
+  .stats-period-metrics>div { padding-inline:14px; }
 }
 @media(max-width:1280px) {
   .stats-activity-grid { grid-template-columns:minmax(0,1fr) 320px; }
-  .stats-panel { padding:22px; }
-  .stats-summary-module { padding:22px; }
+  .stats-panel { padding:0; }
+  .statistics-view>.stats-panel { padding-top:24px; }
+  .stats-trend-panel { padding-right:24px; }
+  .stats-calendar-panel { padding-left:24px; }
+  .stats-summary-module { padding-inline:22px; }
   .stats-panel-heading>.stats-segment { gap:0; }
   .stats-panel-heading>.stats-segment button { padding-inline:8px; font-size:12px; }
-  .stats-period-strip { gap:26px; }
-  .stats-period-metrics>div { padding-left:16px; }
-  .stats-period-primary strong { font-size:30px; }
+  .stats-period-strip { grid-template-columns:minmax(175px,.7fr) minmax(0,2fr); }
+  .stats-period-strip>.stats-period-primary { padding-right:18px; }
+  .stats-period-metrics>div { padding-inline:12px; }
+  .stats-period-primary strong { font-size:32px; }
   .stats-period-primary strong:has(.stats-duration-unit) { font-size:38px; }
   .stats-rankings-grid { grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr); }
-  .stats-number strong { font-size:30px; }
+  .stats-number strong { font-size:32px; }
   .stats-achievement-footer { gap:10px; }
-  .stats-completion-ring { width:60px; height:60px; flex-basis:60px; }
-  .stats-completion-ring>div { width:53px; height:53px; }
+  .stats-completion-ring { width:64px; height:64px; flex-basis:64px; }
+  .stats-completion-ring>div { width:54px; height:54px; }
 }
 @media(max-width:1100px) {
   .stats-activity-grid { grid-template-columns:minmax(0,1fr); }
-  .stats-calendar-panel { display:grid; grid-template-columns:minmax(180px,.65fr) minmax(0,1fr); column-gap:24px; }
+  .stats-trend-panel { padding-right:0; }
+  .stats-calendar-panel { display:grid; grid-template-columns:minmax(180px,.65fr) minmax(0,1fr); column-gap:24px; margin-top:28px; padding:28px 0 0; border-top:1px solid color-mix(in srgb,var(--stats-border) 65%,transparent); border-left:0; }
   .stats-calendar-panel>.stats-panel-heading { grid-row:1/4; align-self:start; }
   .stats-calendar-panel>.stats-calendar-grid,.stats-calendar-panel>.stats-calendar-header,.stats-calendar-panel>.stats-heat-legend { grid-column:2; }
-  .stats-overview { gap:16px; }
-  .stats-summary-module { padding:20px 16px; }
+  .stats-calendar-panel>.stats-heat-legend { margin-top:20px; padding-top:0; }
+  .stats-summary-module { padding-inline:18px; }
   .stats-completion-ring { display:none; }
   .stats-platform-legend { justify-content:flex-start; }
   .stats-rankings-grid { grid-template-columns:minmax(0,1fr); }
   .stats-rankings-compact { grid-template-columns:minmax(0,1fr); }
+  .stats-rankings-grid>.stats-panel+.stats-panel { margin:28px 0 0; padding:28px 0 0; border-top:1px solid color-mix(in srgb,var(--stats-border) 65%,transparent); border-left:0; }
   .stats-favorite-shelf { grid-template-columns:repeat(6,minmax(0,1fr)); }
-  .stats-favorite-game .stats-game-cover { aspect-ratio:3/4; }
 }
 @media(max-width:900px) {
-  .stats-period-strip { gap:22px; }
-  .stats-period-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .stats-period-strip { grid-template-columns:minmax(165px,.65fr) minmax(0,2fr); }
+  .stats-period-strip>.stats-period-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .stats-period-metrics>div { padding:10px 0 10px 18px; }
   .stats-period-metrics>div:nth-child(odd) { border-left:0; padding-left:0; }
   .stats-period-metrics>div:nth-child(n+3) { border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent); }
@@ -46,29 +52,37 @@
 @media(max-width:760px) {
   .statistics-view { gap:20px; padding-top:24px; }
   #app.statistics-active .main { padding-inline:22px; }
-  .stats-page-header { align-items:flex-start; flex-direction:column; gap:10px; }
-  .stats-page-header h1 { font-size:30px; }
-  .stats-filter-bar { gap:10px; }
+  .stats-page-header { align-items:flex-start; flex-direction:column; gap:16px; }
+  .stats-page-header h1 { font-size:32px; }
+  .stats-filter-bar { gap:8px; }
   .stats-segment button { padding-inline:10px; }
-  .stats-period-strip { flex-direction:column; align-items:stretch; gap:18px; }
-  .stats-period-primary { flex-direction:row; align-items:baseline; gap:12px; }
+  .stats-period-strip { grid-template-columns:minmax(0,1fr); }
+  .stats-period-strip>.stats-period-primary { flex-direction:row; align-items:baseline; flex-wrap:wrap; gap:10px 16px; padding:0 0 16px; border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent); }
   .stats-period-primary strong { font-size:32px; }
   .stats-period-primary strong:has(.stats-duration-unit) { font-size:36px; }
+  .stats-period-strip>.stats-period-metrics { padding-top:12px; }
   .stats-trend-panel .stats-panel-heading { flex-wrap:wrap; }
   .stats-trend-panel .stats-panel-heading>.stats-segment { flex-basis:100%; width:fit-content; margin:8px 0 0; }
-  .stats-overview { grid-template-columns:minmax(0,1fr); }
+  .stats-overview { grid-template-columns:minmax(0,1fr); padding-bottom:8px; }
+  .stats-summary-module,.stats-summary-module:first-child,.stats-summary-module:last-child { padding:22px 0; border-left:0; border-top:1px solid color-mix(in srgb,var(--line) 65%,transparent); }
+  .stats-summary-module:first-child { border-top:0; }
   .stats-completion-ring { display:grid; }
+  .stats-two-columns { grid-template-columns:minmax(0,1fr); }
+  .stats-collection-grid>.stats-panel+.stats-panel { margin:28px 0 0; padding:28px 0 0; border-top:1px solid color-mix(in srgb,var(--stats-border) 65%,transparent); border-left:0; }
   .stats-favorite-shelf { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
   .stats-rankings-compact .stats-favorite-shelf { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .stats-calendar-panel { display:block; }
+  .stats-calendar-panel { display:flex; }
   .stats-calendar-panel .stats-calendar-grid { gap:8px; }
   .stats-calendar-day { min-height:44px; }
   .stats-skeleton { grid-template-columns:minmax(0,1fr); }
 }
 @media(max-width:560px) {
   #app.statistics-active .main { padding-inline:16px; }
-  .stats-panel { padding:18px; }
-  .stats-panel-heading h2 { font-size:18px; }
+  .stats-panel { padding:0; }
+  .statistics-view>.stats-panel { padding-top:22px; }
+  .stats-filter-bar>.stats-segment { width:100%; gap:14px; }
+  .stats-filter-bar>.stats-segment button { flex:1; }
+  .stats-panel-heading h2 { font-size:17px; }
   .stats-chart-history-note { position:static; max-width:none; width:fit-content; margin-bottom:12px; pointer-events:auto; }
   .stats-chart-inspector .stats-text-button { width:100%; justify-content:center; }
   .stats-favorite-shelf { grid-template-columns:repeat(2,minmax(0,1fr)); }

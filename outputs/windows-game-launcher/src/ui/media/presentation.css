@@ -165,8 +165,8 @@
   --media-logo-height: 96px;
 }
 .media-root .media-cinema-hero {
-  min-height: calc(100cqw / var(--media-detail-backdrop-ratio, 1.7777778));
-  padding: clamp(24px, 3vw, 44px);
+  min-height: clamp(500px, 54vh, 620px);
+  padding: clamp(28px, 3vw, 46px);
   --media-logo-height: 120px;
 }
 .media-root :is(.media-feature-backdrop, .media-cinema-backdrop) > img {
@@ -174,8 +174,8 @@
   object-position: center 38%;
 }
 .media-root .media-cinema-backdrop > img {
-  object-fit: contain;
-  object-position: center top;
+  object-fit: cover;
+  object-position: center 30%;
 }
 .media-root :is(.media-feature-copy, .media-cinema-copy) .media-art-title {
   position: relative;

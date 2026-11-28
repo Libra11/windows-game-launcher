@@ -3,8 +3,9 @@ import { duration } from '../lib/statistics.js';
 
 let chartSequence=0;
 
-export function trendChart(days, metric, onDay, state) {
+export function trendChart(days, metric, onDay, state, options={}) {
   const root=el('div','stats-trend');
+  const formatValue=options.formatValue || (day=>metric==='seconds'?duration(day.seconds):day.unlocks+' 项解锁');
   if(!days.length)return root;
   // 折叠记录开始之前的日期，避免用大片空图挤压实际活动；明确保留缺失区间说明。
   const firstRecorded=days.findIndex(day=>day.recorded);
@@ -14,12 +15,12 @@ export function trendChart(days, metric, onDay, state) {
   }
   const total=days.reduce((sum,day)=>sum+(day.recorded?day[metric]:0),0);
   const summary=el('div','stats-trend-total');
-  if(metric==='unlocks'){summary.append(el('strong','',total+' 项'),el('span','','本期新增解锁'));root.append(summary);}
+  if(metric==='unlocks'){summary.append(el('strong','',total+' '+(options.totalUnit||'项')),el('span','',options.totalLabel||'本期新增解锁'));root.append(summary);}
   const max=Math.max(metric==='seconds'?3600:3,...days.map(day=>day[metric]));
   const plot=el('div','stats-trend-plot'),scale=el('div','stats-chart-scale'),dots=[];
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 640 190');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');
-  svg.setAttribute('aria-label',metric==='seconds'?'每日游玩时长趋势，使用下方日期按钮查看详细数值':'每日新增解锁趋势，使用下方日期按钮查看详细数值');
+  svg.setAttribute('aria-label',options.ariaLabel || (metric==='seconds'?'每日游玩时长趋势，使用下方日期按钮查看详细数值':'每日新增解锁趋势，使用下方日期按钮查看详细数值'));
   const create=(tag,attrs,parent=svg)=>{const node=document.createElementNS(svg.namespaceURI,tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value));parent.append(node);return node;};
   // 同页可能保留普通视图与大屏视图，渐变标识不能互相引用。
   const fillId='stats-trend-fill-'+chartSequence++,defs=create('defs',{});
@@ -49,8 +50,11 @@ export function trendChart(days, metric, onDay, state) {
   for(const [x,y] of dots){const dot=el('span','stats-chart-dot');dot.style.left=x/640*100+'%';dot.style.top=y/190*100+'%';plot.append(dot);}
   plot.append(selected);
   if(!days.some(day=>day.recorded&&day[metric]>0)){
-    const empty=el('div','stats-chart-empty');
-    empty.append(el('span','',days.some(day=>day.recorded)?metric==='seconds'?'本期还没有游玩记录':'本期还没有新增解锁':'所选日期尚未开始记录'));plot.append(empty);
+    root.classList.add('is-empty');
+    const empty=el('div','stats-chart-empty'),recorded=days.some(day=>day.recorded);
+    const title=recorded?options.emptyTitle || (metric==='seconds'?'本期还没有游玩记录':'本期还没有新增解锁'):'所选日期尚未开始记录';
+    const description=recorded?options.emptyDescription || (metric==='seconds'?'开始一场游戏，新的轨迹会在这里出现。':'新的自动解锁会在这里留下记录。'):'逐日记录开始后，这里会展示你的活动。';
+    empty.append(icon(options.emptyIcon || (metric==='seconds'?'play':'trophy')),el('strong','',title),el('span','',description));plot.append(empty);
   }
   root.append(plot);
   const axis=el('div','stats-chart-axis'),ticks=Math.min(5,days.length);
@@ -70,7 +74,7 @@ export function trendChart(days, metric, onDay, state) {
   const previous=step('前一天','back',-1),next=step('后一天','arrow',1);
   for(const [node,key] of [[previous,'prev'],[next,'next'],[open,'open']])node.dataset.focusKey='trend-'+metric+'-'+key;
   function update(){
-    const day=days[index],[x,y]=position(index);label.textContent=day.date+' · '+(day.recorded?metric==='seconds'?duration(day.seconds):day.unlocks+' 项解锁':'未记录');
+    const day=days[index],[x,y]=position(index);label.textContent=day.date+' · '+(day.recorded?formatValue(day):'未记录');
     cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);selected.style.left=x/640*100+'%';selected.style.top=y/190*100+'%';selected.hidden=!day.recorded;
     state.inspectDate=day.date;previous.disabled=index===0;next.disabled=index===days.length-1;open.disabled=!day.recorded;
   }

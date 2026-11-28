@@ -3,7 +3,8 @@ import { customSelect } from '../custom-select.js';
 import { durationLabel, mediaKindName } from '../../lib/media-query.js';
 import { monthDays, shiftMonth } from '../../lib/statistics.js';
 import { mediaHistoryRecords, mediaHistorySessions } from '../../lib/media-history.js';
-import { panel, emptyState } from './components.js';
+import { panel, emptyState, mediaArtwork } from './components.js';
+import { trendChart } from '../statistics-charts.js';
 import '../statistics.css';
 
 function metric(label, value, unit = '', hint = '') {
@@ -15,13 +16,13 @@ function metric(label, value, unit = '', hint = '') {
   if (hint) node.append(el('p', 'form-hint', hint));
   return node;
 }
-function distribution(title, rows, valueKey = 'name', format = (value) => String(value)) {
-  const section = panel(title);
+function distribution(title, rows, valueKey = 'name', format = (value) => String(value), subtitle = '') {
+  const section = panel(title, subtitle);
   const max = Math.max(1, ...rows.map((row) => Number(row.count) || 0));
-  const list = el('div', 'media-distribution');
-  for (const row of rows) {
+  const list = el('div', 'media-distribution media-genre-distribution');
+  for (const [index, row] of rows.entries()) {
     const item = el('div');
-    item.append(el('span', '', format(row[valueKey])));
+    item.append(el('span', 'media-genre-rank', String(index + 1).padStart(2, '0')), el('span', 'media-genre-name', format(row[valueKey])));
     const bar = el('div', 'media-distribution-track');
     const fill = el('i');
     fill.style.width = ((Number(row.count) || 0) / max) * 100 + '%';
@@ -33,21 +34,38 @@ function distribution(title, rows, valueKey = 'name', format = (value) => String
   section.append(list);
   return section;
 }
-function trend(days, onSelect) {
-  const section = panel('观影足迹', '按记录日期统计；点击日期查看当天记录');
-  const root = el('div', 'media-history-trend');
-  const max = Math.max(1, ...days.map((day) => Number(day.count) || 0));
-  for (const day of days) {
-    const bar = button('', 'media-trend-day', () => onSelect(day.date));
-    bar.title = `${day.date} · ${day.count || 0} 条记录 · 有效播放 ${durationLabel(day.seconds)}`;
-    bar.setAttribute('aria-label', bar.title);
-    const fill = el('i');
-    fill.style.height = Math.max(day.count ? 8 : 2, ((day.count || 0) / max) * 110) + 'px';
-    bar.append(fill, el('small', '', day.date.slice(5)));
-    root.append(bar);
+function ratingDistribution(rows) {
+  const section = panel('个人评分分布', '按五星评分统计');
+  const list = el('div', 'media-rating-distribution');
+  const counts = new Map(rows.map(row => [Number(row.rating), Number(row.count) || 0]));
+  const max = Math.max(1, ...counts.values());
+  for (const rating of [1, 2, 3, 4, 5]) {
+    const count = counts.get(rating) || 0;
+    const column = el('div', 'media-rating-column');
+    const track = el('div', 'media-rating-track'), fill = el('i');
+    fill.style.height = (count / max * 100) + '%';
+    track.append(fill);
+    const label = el('span', 'media-rating-label');
+    label.append(icon('star'), el('span', '', String(rating)));
+    column.append(el('strong', '', String(count)), track, label);
+    list.append(column);
   }
-  if (!days.length) root.append(el('p', 'form-hint', '暂无逐日观影记录'));
-  section.append(root);
+  section.append(list);
+  return section;
+}
+function trend(days, onSelect, state) {
+  const section = panel('观影足迹', '按记录日期统计；点击日期查看当天记录');
+  section.className = 'stats-panel stats-trend-panel';
+  const daily = days.map(day => ({ ...day, recorded: true, unlocks: Number(day.count) || 0 }));
+  section.append(trendChart(daily, 'unlocks', onSelect, state, {
+    totalUnit: '条',
+    totalLabel: '本期观影记录',
+    ariaLabel: '每日观影记录趋势，使用下方日期按钮查看详细数值',
+    emptyTitle: '本期还没有观影记录',
+    emptyDescription: '标记已看或开始播放后，这里会展现你的观影轨迹。',
+    emptyIcon: 'film',
+    formatValue: day => `${day.unlocks} 条记录 · 有效播放 ${durationLabel(day.seconds)}`,
+  }));
   return section;
 }
 function calendar(controller, onSelect) {
@@ -59,6 +77,7 @@ function calendar(controller, onSelect) {
   if (state.historyMonth < from) state.historyMonth = from;
   if (state.historyMonth > to) state.historyMonth = to;
   const section = panel('观影日历', '按实际月份展示，颜色深浅表示当天记录数');
+  section.className = 'stats-panel stats-calendar-panel';
   const header = el('div', 'stats-calendar-header');
   const change = (delta) => {
     state.historyMonth = shiftMonth(state.historyMonth, delta);
@@ -108,13 +127,12 @@ export function historyPage(controller) {
   const { state } = controller;
   const root = el('div', 'statistics-view media-history');
   const header = el('header', 'stats-page-header');
-  const copy = el('div');
-  copy.append(el('div', 'stats-kicker', '你的影视生活'), el('h1', '', '观看记录'));
+  const copy = el('div', 'stats-header-copy');
+  copy.append(el('div', 'stats-kicker', '你的影视生活'), el('h1', '', '观看记录'), el('p', 'stats-page-description', '看过的故事与停留的时光，都在这里留下足迹。'));
   const range = state.statistics;
-  header.append(
-    copy,
-    el('div', 'stats-date-range', range ? `${range.from} — ${range.to}` : '正在读取观影记录')
-  );
+  const date = el('div', 'stats-date-range');
+  date.append(icon('clock'), el('span', '', range ? `${range.from} — ${range.to}` : '正在读取观影记录'));
+  header.append(copy, date);
   root.append(header);
   const controls = el('div', 'stats-filter-bar media-history-filters');
   for (const [key, label, options] of [
@@ -155,7 +173,7 @@ export function historyPage(controller) {
     };
     controls.append(select);
   }
-  controls.append(button('刷新', 'secondary', () => controller.loadStatistics(), 'refresh'));
+  controls.append(button('刷新', 'stats-text-button', () => controller.loadStatistics(), 'refresh'));
   root.append(controls);
   if (state.statisticsError) root.append(el('p', 'media-error', state.statisticsError));
   if (!range) {
@@ -164,7 +182,7 @@ export function historyPage(controller) {
   }
   const summary = range.summary || {};
   const watched = (range.records || []).filter((record) => record.watchedInRange);
-  const cards = el('div', 'media-stat-grid');
+  const cards = el('div', 'stats-overview media-stat-grid');
   cards.append(
     metric('已看条目', watched.length, '条'),
     metric('记录天数', summary.activeDays || 0, '天'),
@@ -196,7 +214,7 @@ export function historyPage(controller) {
     trend(range.daily || [], (date) => {
       state.historyDay = date;
       controller.render();
-    }),
+    }, state),
     calendar(controller, (date) => {
       state.historyDay = date;
       controller.render();
@@ -205,13 +223,8 @@ export function historyPage(controller) {
   root.append(activity);
   const charts = el('div', 'media-distribution-grid');
   charts.append(
-    distribution(
-      '个人评分分布',
-      range.ratingDistribution || [],
-      'rating',
-      (value) => `${value} 星`
-    ),
-    distribution('题材分布', range.genreDistribution || [])
+    ratingDistribution(range.ratingDistribution || []),
+    distribution('题材分布', range.genreDistribution || [], 'name', value => String(value), '按本期观影记录数排列')
   );
   root.append(charts);
   const records = panel(
@@ -238,6 +251,8 @@ export function historyPage(controller) {
     const row = button('', 'media-history-record', () =>
       controller.open({ id: record.itemId || record.id })
     );
+    const item = controller.state.data?.items?.find(item => item.id === (record.itemId || record.id));
+    if (item) row.append(mediaArtwork(item, 'media-history-record-art'));
     const text = el('div');
     text.append(
       el('strong', '', record.title),
