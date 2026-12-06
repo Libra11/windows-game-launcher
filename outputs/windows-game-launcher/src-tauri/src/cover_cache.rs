@@ -27,8 +27,13 @@ fn key(game: &Game, wide: bool) -> String {
     format!("cover_cache:{}:{}", game.id, if wide { "hero" } else { "portrait" })
 }
 
-fn directory(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+pub(crate) fn directory(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     Ok(app.path().app_cache_dir().map_err(|error| error.to_string())?.join("covers"))
+}
+
+pub(crate) fn index_cover(conn: &Connection, game: &Game, wide: bool, file: &str) -> Result<(), String> {
+    let entry = Entry { appid: game.appid.clone(), source: game.source.clone(), file: file.into() };
+    db::set_setting(conn, &key(game, wide), &serde_json::to_string(&entry).map_err(|e| e.to_string())?)
 }
 
 pub(crate) fn cached_path(conn: &Connection, root: &Path, game: &Game, wide: bool) -> Option<PathBuf> {
@@ -127,9 +132,7 @@ pub(crate) async fn resolve(app: &tauri::AppHandle, game_id: &str, wide: bool, r
         {
             return Err("游戏资料已变更，已丢弃旧封面下载结果".into());
         }
-        let entry = Entry { appid: game.appid.clone(), source: game.source.clone(), file };
-        // 完整文件写入后才提交索引，下载失败不会使旧封面失效。
-        db::set_setting(&conn, &key(&game, wide), &serde_json::to_string(&entry).map_err(|error| error.to_string())?)?;
+        index_cover(&conn, &game, wide, &file)?;
         return Ok(Some(path.to_string_lossy().into_owned()));
     }
     Ok(previous.map(|path| path.to_string_lossy().into_owned()))

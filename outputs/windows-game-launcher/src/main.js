@@ -142,7 +142,12 @@ async function refreshOnce(silent) {
     gameContextMenu.reconcile();
     statistics.refresh();
 }
-const dialogActions = { run, refresh, toast, enabled:()=>state.domain==='games', added: async game => { await refresh(); await select(game); toast('游戏已加入收藏'); actions.guide(actions.game(game.id) || game); } };
+const dialogActions = { run, refresh, toast, enabled:()=>state.domain==='games', added: async (game, showGuide) => {
+  await refresh();
+  await select(game);
+  toast('游戏已加入游戏库');
+  if (showGuide) actions.guide(actions.game(game.id) || game);
+} };
 mountProgramDrop(dialogActions).catch(error => toast(`拖入导入暂不可用：${String(error)}`, true));
 const statistics = createStatisticsController({
   command, render, visible:()=>state.page==='statistics' && !state.selectedId && !document.hidden && !document.querySelector('dialog[open]'),

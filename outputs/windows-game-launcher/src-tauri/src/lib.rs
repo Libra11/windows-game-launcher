@@ -8,6 +8,7 @@ mod backup;
 pub mod cloud;
 mod social;
 mod cover_cache;
+mod custom_game;
 mod cover_download;
 mod db;
 mod desktop_lifecycle;

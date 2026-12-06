@@ -97,7 +97,9 @@ pub(crate) fn list_achievements(
 }
 
 #[tauri::command]
-pub(crate) fn import_local(
+pub(crate) async fn import_local(
+    app: tauri::AppHandle,
+    custom_details: Option<crate::custom_game::CustomDetails>,
     state: tauri::State<'_, AppState>,
     exe_path: String,
     launcher_path: Option<String>,
@@ -115,7 +117,8 @@ pub(crate) fn import_local(
     if title.is_empty() {
         return Err("请输入游戏名称".into());
     }
-    let game = Game {
+    let custom_details = crate::custom_game::prepare(custom_details).await?;
+    let mut game = Game {
         id: format!("local-{}", uuid::Uuid::new_v4()),
         source: "local".into(),
         appid,
@@ -144,13 +147,14 @@ pub(crate) fn import_local(
         &public_achievement_url,
         steam_identity_confirmed,
     )?;
-    db::upsert_game(&tx, &game)?;
-    tx.commit().map_err(|e| e.to_string())?;
+    crate::custom_game::save_game(tx, || crate::cover_cache::directory(&app), &mut game, &achievement_platform, custom_details)?;
     Ok(game)
 }
 
 #[tauri::command]
-pub(crate) fn update_local(
+pub(crate) async fn update_local(
+    app: tauri::AppHandle,
+    custom_details: Option<crate::custom_game::CustomDetails>,
     state: tauri::State<'_, AppState>,
     game_id: String,
     title: String,
@@ -168,6 +172,7 @@ pub(crate) fn update_local(
     if title.trim().is_empty() {
         return Err("游戏名称不能为空".into());
     }
+    let custom_details = crate::custom_game::prepare(custom_details).await?;
     let mut initialized = state.initialized.lock().map_err(|_| "扫描状态不可用")?;
     let tracker = state.runtime.lock().map_err(|_| "运行状态暂时不可用")?;
     if matches!(
@@ -202,13 +207,12 @@ pub(crate) fn update_local(
     )?;
     let platform_changed =
         previous_namespace != crate::achievement_platform::namespace(&tx, &game)?;
-    db::upsert_game(&tx, &game)?;
     if platform_changed {
         tx.execute("DELETE FROM unlocks WHERE game_id=?1", [&game_id])
             .map_err(|error| error.to_string())?;
         tx.execute("UPDATE games SET scan_status='',schema_source='',source_file='',last_scan='' WHERE id=?1", [&game_id]).map_err(|error| error.to_string())?;
     }
-    tx.commit().map_err(|error| error.to_string())?;
+    crate::custom_game::save_game(tx, || crate::cover_cache::directory(&app), &mut game, &achievement_platform, custom_details)?;
     initialized.remove(&game_id);
     Ok(())
 }
